@@ -1,0 +1,201 @@
+syntax = "proto3";
+
+package app.v1;
+
+import "google/protobuf/timestamp.proto";
+
+service AppService {
+  rpc GetHealth(GetHealthRequest) returns (GetHealthResponse);
+
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse);
+
+  rpc PublishEvent(PublishEventRequest) returns (PublishEventResponse);
+  rpc ListEvents(ListEventsRequest) returns (ListEventsResponse);
+
+  rpc UploadMedia(UploadMediaRequest) returns (UploadMediaResponse);
+  rpc GetMediaUrl(GetMediaUrlRequest) returns (GetMediaUrlResponse);
+
+  rpc CachePing(CachePingRequest) returns (CachePingResponse);
+  rpc CacheTest(CacheTestRequest) returns (CacheTestResponse);
+}
+
+// --- Health ---
+
+message GetHealthRequest {}
+
+message GetHealthData {
+  string status = 1;
+  google.protobuf.Timestamp timestamp = 2;
+}
+
+message GetHealthResponse {
+  bool success = 1;
+  string message = 2;
+  string status = 3;
+  GetHealthData data = 4;
+}
+
+// --- Auth ---
+
+message RegisterRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message RegisterData {
+  string user_id = 1;
+}
+
+message RegisterResponse {
+  bool success = 1;
+  string message = 2;
+  string status = 3;
+  RegisterData data = 4;
+}
+
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message LoginData {
+  string access_token = 1;
+  string refresh_token = 2;
+}
+
+message LoginResponse {
+  bool success = 1;
+  string message = 2;
+  string status = 3;
+  LoginData data = 4;
+}
+
+message RefreshTokenRequest {
+  string refresh_token = 1;
+}
+
+message RefreshTokenData {
+  string access_token = 1;
+}
+
+message RefreshTokenResponse {
+  bool success = 1;
+  string message = 2;
+  string status = 3;
+  RefreshTokenData data = 4;
+}
+
+// --- Events ---
+
+message PublishEventRequest {
+  string event_type = 1;
+  string payload = 2; // JSON string, same convention as today
+}
+
+message PublishEventData {
+  string message_id = 1;
+}
+
+message PublishEventResponse {
+  bool success = 1;
+  string message = 2;
+  string status = 3;
+  PublishEventData data = 4;
+}
+
+message ListEventsRequest {}
+
+message EventItem {
+  string id = 1;
+  string sqs_message_id = 2;
+  string type = 3;
+  string payload = 4;
+  string status = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp processed_at = 7; // unset when not yet processed
+}
+
+message ListEventsData {
+  repeated EventItem items = 1;
+}
+
+message ListEventsResponse {
+  bool success = 1;
+  string message = 2;
+  string status = 3;
+  ListEventsData data = 4;
+}
+
+// --- Media ---
+
+message UploadMediaRequest {
+  string filename = 1;
+  bytes file_data = 2; // raw bytes — protobuf is binary-safe natively, no base64
+  string content_type = 3;
+}
+
+message UploadMediaData {
+  string media_id = 1;
+  string url = 2;
+  int32 expires_in = 3;
+}
+
+message UploadMediaResponse {
+  bool success = 1;
+  string message = 2;
+  string status = 3;
+  UploadMediaData data = 4;
+}
+
+message GetMediaUrlRequest {
+  string media_id = 1;
+}
+
+message GetMediaUrlData {
+  string media_id = 1;
+  string url = 2;
+  int32 expires_in = 3;
+}
+
+message GetMediaUrlResponse {
+  bool success = 1;
+  string message = 2;
+  string status = 3;
+  GetMediaUrlData data = 4;
+}
+
+// --- Cache ---
+
+message CachePingRequest {}
+
+message CachePingData {
+  bool available = 1;
+}
+
+message CachePingResponse {
+  bool success = 1;
+  string message = 2;
+  string status = 3;
+  CachePingData data = 4;
+}
+
+message CacheTestRequest {
+  string key = 1;
+  string value = 2;
+}
+
+message CacheTestData {
+  bool matched = 1;
+  string key = 2;
+  optional string stored_value = 3;
+  int32 ttl = 4;
+}
+
+message CacheTestResponse {
+  bool success = 1;
+  string message = 2;
+  string status = 3;
+  CacheTestData data = 4;
+}

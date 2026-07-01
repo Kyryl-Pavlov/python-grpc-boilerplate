@@ -1,0 +1,16 @@
+FROM python:3.14-slim
+
+WORKDIR /app
+
+COPY requirements.txt requirements-dev.txt requirements-test.txt ./
+
+RUN pip install --no-cache-dir -r requirements-dev.txt
+
+ENV PYTHONPATH=/app/app/grpc_api/generated
+
+# Source is mounted via volume in docker-compose.yml (enables hot reload)
+EXPOSE 50051 9090 5678
+
+# dev_watch.py regenerates the gRPC stubs and spawns grpc_server.py (wrapped in
+# debugpy) on startup, then restarts it whenever app/ or protos/ change.
+CMD ["python", "dev_watch.py"]
